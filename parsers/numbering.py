@@ -1,0 +1,44 @@
+import re
+
+SECTION_TITLES = {"ASET", "LIABILITAS", "EKUITAS", "PENDAPATAN DAN BEBAN OPERASIONAL"}
+DOT_RE = re.compile(r"^(\d{1,2}|[A-Za-z]|[ivx]{2,4})\.(?!\d)\s*(.+)$")
+SPACE_RE = re.compile(r"^(\d{1,2}|[a-z])\s+(.+)$")
+
+
+def rank_of(mark, stack):
+    if mark.isdigit():
+        return 1
+    if mark.isupper():
+        return 0
+    if len(mark) > 1:
+        return 3
+    if mark in "ivx" and stack:
+        top_rank, top_mark = stack[-1]
+        if top_rank == 3:
+            return 3
+        if top_rank == 2 and ord(mark) != ord(top_mark) + 1:
+            return 3
+    return 2
+
+
+def number_lines(lines):
+    result = []
+    section = None
+    stack = []
+    for line in lines:
+        line = line.strip()
+        if line in SECTION_TITLES:
+            section = line
+            stack = []
+            continue
+        m = DOT_RE.match(line) or SPACE_RE.match(line)
+        if m is None or section is None:
+            continue
+        mark, rest = m.groups()
+        rank = rank_of(mark, stack)
+        while stack and stack[-1][0] >= rank:
+            stack.pop()
+        stack.append((rank, mark))
+        number = ".".join(item[1] for item in stack)
+        result.append((section, number, rest))
+    return result
