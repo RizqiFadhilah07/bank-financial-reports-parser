@@ -152,3 +152,18 @@ def test_romawi_kapital_tanpa_titik_komitmen_bsn():
     assert [nomor for _, nomor, _ in hasil] == [
         "I", "I.1", "II", "II.1", "II.1.a", "III",
     ]
+
+
+def test_sisa_judul_halaman_bukan_butir():
+    lines = [
+        "EKUITAS",
+        "19. Laba / rugi",
+        "a. Tahun-tahun lalu 8 .110.221",
+        "N",
+        "N",
+        "H TBK",
+        "PENDAPATAN DAN BEBAN OPERASIONAL",
+        "A Pendapatan dan Beban Operasional dari Penyaluran Dana",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["19", "19.a", "A"]

@@ -51,6 +51,8 @@ def number_lines(lines):
         if m is None or section is None:
             continue
         mark, rest = m.groups()
+        if len(mark) == 1 and mark.isupper() and rest.isupper() and " " not in rest:
+            continue
         rank = rank_of(mark, stack)
         while stack and stack[-1][0] >= rank:
             stack.pop()
