@@ -1,8 +1,20 @@
 import re
 
-SECTION_TITLES = {"ASET", "LIABILITAS", "EKUITAS", "PENDAPATAN DAN BEBAN OPERASIONAL"}
-DOT_RE = re.compile(r"^(\d{1,2}|[A-Za-z]|[ivx]{2,4})\.(?!\d)\s*(.+)$")
-SPACE_RE = re.compile(r"^(\d{1,2}|[a-z])\s+(.+)$")
+SECTION_TITLES = {
+    "ASET",
+    "LIABILITAS",
+    "EKUITAS",
+    "PENDAPATAN DAN BEBAN OPERASIONAL",
+    "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENGHASILAN KOMPREHENSIF LAIN",
+    "LAPORAN KOMITMEN DAN KONTINJENSI",
+}
+DOT_RE = re.compile(r"^(\d{1,2}|[A-Za-z]|[ivx]{2,4}|[IVX]{2,4})\.(?!\d)\s*(.+)$")
+SPACE_RE = re.compile(r"^(\d{1,2}|[A-Za-z]|[ivx]{2,4}|[IVX]{2,4})\s+(.+)$")
+DATE_RE = re.compile(
+    r"^\d{1,2}\s+(?:jan|feb|mar|apr|mei|jun|jul|agu|agt|sep|okt|nov|des)[a-z]*\s+20\d{2}\b",
+    re.IGNORECASE,
+)
 
 
 def rank_of(mark, stack):
@@ -27,11 +39,15 @@ def number_lines(lines):
     stack = []
     for line in lines:
         line = line.strip()
+        if DATE_RE.match(line):
+            continue
         if line in SECTION_TITLES:
             section = line
             stack = []
             continue
         m = DOT_RE.match(line) or SPACE_RE.match(line)
+        if m is None and line[:1].isupper():
+            stack=[]
         if m is None or section is None:
             continue
         mark, rest = m.groups()

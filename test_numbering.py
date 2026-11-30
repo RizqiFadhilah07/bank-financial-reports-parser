@@ -65,3 +65,90 @@ def test_laba_rugi_empat_tingkat_bsi():
         "A.1.b", "A.1.b.i", "A.1.b.ii", "A.1.b.iii",
         "A.1.c", "A.1.d", "A.2", "A.2.a",
     ]
+
+def test_header_tanggal_tidak_jadi_butir():
+    lines = [
+        "ASET",
+        "1. Kas 18.245.240",
+        "31 Okt 2026",
+        "2. Penempatan pada Bank Indonesia 67.726.743",
+        "31 Oktober 2026",
+        "3. Penempatan pada bank lain 40.508.208",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["1", "2", "3"]
+
+
+def test_romawi_kapital_komitmen_bca():
+    lines = [
+        "LAPORAN KOMITMEN DAN KONTINJENSI",
+        "I. TAGIHAN KOMITMEN",
+        "1. Fasilitas pinjaman/pembiayaan yang belum ditarik -",
+        "II. KEWAJIBAN KOMITMEN",
+        "1. Fasilitas kredit/pembiayaan yang belum ditarik",
+        "a. Committed 348.732.640",
+        "b. Uncommitted 83.813.335",
+        "2. Irrevocable L/C yang masih berjalan 14.241.761",
+        "III. TAGIHAN KONTINJENSI",
+        "1. Garansi yang diterima 120.341",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == [
+        "I", "I.1", "II", "II.1", "II.1.a", "II.1.b", "II.2", "III", "III.1",
+    ]
+
+
+def test_induk_tanpa_nomor_pajak_bca():
+    lines = [
+        "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+        "1. Keuntungan (kerugian) penjualan aset tetap dan inventaris (4.168)",
+        "2. Pendapatan non operasional 159.988",
+        "3. Beban non operasional 602.996",
+        "LABA (RUGI) NON OPERASIONAL ( 447.176)",
+        "LABA (RUGI) PERIODE BERJALAN SEBELUM PAJAK 61.622.602",
+        "Pajak Penghasilan 11.243.302",
+        "a. Taksiran pajak periode berjalan 11.444.772",
+        "b. Pendapatan (beban) pajak tangguhan 201.470",
+        "LABA (RUGI) BERSIH PERIODE BERJALAN 50.379.300",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["1", "2", "3", "a", "b"]
+
+
+
+def test_romawi_kecil_dan_kapital_tanpa_titik_bsn():
+    lines = [
+        "PENDAPATAN DAN BEBAN OPERASIONAL",
+        "A Pendapatan dan Beban Operasional dari Penyaluaran Dana",
+        "1 Pendapatan dari Penyaluran Dana 2 .767.167",
+        "a Pendapatan dari Piutang 1 .948.974",
+        "i Murabahah 1 .639.589",
+        "ii Istishna' 3 08.153",
+        "iii Multijasa 1 .232",
+        "iv Ujrah -",
+        "v Lainnya -",
+        "b Pendapatan dari Bagi Hasil 3 98.775",
+        "B Pendapatan dan Beban Operasional Selain dari Penyaluran Dana",
+        "1 Keuntungan/kerugian dari peningkatan/penurunan nilai wajar aset keuangan 21.28",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == [
+        "A", "A.1", "A.1.a", "A.1.a.i", "A.1.a.ii", "A.1.a.iii",
+        "A.1.a.iv", "A.1.a.v", "A.1.b", "B", "B.1",
+    ]
+
+
+def test_romawi_kapital_tanpa_titik_komitmen_bsn():
+    lines = [
+        "LAPORAN KOMITMEN DAN KONTINJENSI",
+        "I TAGIHAN KOMITMEN -",
+        "1 Fasilitas Pembiayaan yang Belum Ditarik -",
+        "II KEWAJIBAN KOMITMEN 1 .100.994",
+        "1 Fasilitas Pembiayaan yang Belum Ditarik 1 .100.994",
+        "a Committed 1 .009.496",
+        "III TAGIHAN KONTINJENSI 1 .487.550",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == [
+        "I", "I.1", "II", "II.1", "II.1.a", "III",
+    ]
