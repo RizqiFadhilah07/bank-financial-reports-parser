@@ -167,3 +167,40 @@ def test_sisa_judul_halaman_bukan_butir():
     ]
     hasil = number_lines(lines)
     assert [nomor for _, nomor, _ in hasil] == ["19", "19.a", "A"]
+
+
+def test_judul_non_operasional_variasi_garis_miring():
+    for judul in [
+        "PENDAPATAN/BEBAN NON OPERASIONAL",
+        "PENDAPATAN/ BEBAN NON OPERASIONAL",
+    ]:
+        lines = [
+            "PENDAPATAN DAN BEBAN OPERASIONAL",
+            "A Pendapatan dan Beban Operasional dari Penyaluran Dana",
+            judul,
+            "1 Keuntungan/kerugian penjualan aset tetap dan inventaris 3 4",
+            "2 Pendapatan/beban non operasional lainnya ( 15.573)",
+        ]
+        hasil = number_lines(lines)
+        assert [(b, n) for b, n, _ in hasil] == [
+            ("PENDAPATAN DAN BEBAN OPERASIONAL", "A"),
+            ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "1"),
+            ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "2"),
+        ]
+
+
+def test_judul_komitmen_variasi_bulanan_dan_kontinjen():
+    for judul in [
+        "LAPORAN KOMITMEN DAN KONTINJEN BULANAN",
+        "LAPORAN KOMITMEN DAN KONTINJENSI BULANAN",
+    ]:
+        lines = [
+            judul,
+            "I TAGIHAN KOMITMEN -",
+            "1 Fasilitas Pembiayaan yang Belum Ditarik -",
+        ]
+        hasil = number_lines(lines)
+        assert [(b, n) for b, n, _ in hasil] == [
+            ("LAPORAN KOMITMEN DAN KONTINJENSI", "I"),
+            ("LAPORAN KOMITMEN DAN KONTINJENSI", "I.1"),
+        ]

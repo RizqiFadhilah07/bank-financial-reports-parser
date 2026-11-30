@@ -15,6 +15,10 @@ DATE_RE = re.compile(
     r"^\d{1,2}\s+(?:jan|feb|mar|apr|mei|jun|jul|agu|agt|sep|okt|nov|des)[a-z]*\s+20\d{2}\b",
     re.IGNORECASE,
 )
+TITLE_ALIASES = {
+    "PENDAPATAN/BEBAN NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "LAPORAN KOMITMEN DAN KONTINJEN": "LAPORAN KOMITMEN DAN KONTINJENSI",
+}
 
 
 def rank_of(mark, stack):
@@ -33,6 +37,13 @@ def rank_of(mark, stack):
     return 2
 
 
+def normalize_title(line):
+    text = re.sub(r"\s*/\s*", "/", line.strip())
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r" BULANAN$", "", text)
+    return TITLE_ALIASES.get(text, text)
+
+
 def number_lines(lines):
     result = []
     section = None
@@ -41,8 +52,9 @@ def number_lines(lines):
         line = line.strip()
         if DATE_RE.match(line):
             continue
-        if line in SECTION_TITLES:
-            section = line
+        title = normalize_title(line)
+        if title in SECTION_TITLES:
+            section = title
             stack = []
             continue
         m = DOT_RE.match(line) or SPACE_RE.match(line)
