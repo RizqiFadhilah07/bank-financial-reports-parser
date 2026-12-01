@@ -4,6 +4,7 @@ SECTION_TITLES = {
     "ASET",
     "LIABILITAS",
     "EKUITAS",
+    "DANA INVESTASI",
     "PENDAPATAN DAN BEBAN OPERASIONAL",
     "PENDAPATAN DAN BEBAN NON OPERASIONAL",
     "PENGHASILAN KOMPREHENSIF LAIN",
@@ -15,6 +16,7 @@ DATE_RE = re.compile(
     r"^\d{1,2}\s+(?:jan|feb|mar|apr|mei|jun|jul|agu|agt|sep|okt|nov|des)[a-z]*\s+20\d{2}\b",
     re.IGNORECASE,
 )
+VALUE_ONLY_RE = re.compile(r"^[\d.,()\s/-]+$")
 TITLE_ALIASES = {
     "PENDAPATAN/BEBAN NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
     "LAPORAN KOMITMEN DAN KONTINJEN": "LAPORAN KOMITMEN DAN KONTINJENSI",
@@ -40,7 +42,7 @@ def rank_of(mark, stack):
 def normalize_title(line):
     text = re.sub(r"\s*/\s*", "/", line.strip())
     text = re.sub(r"\s+", " ", text)
-    text = re.sub(r" BULANAN$", "", text)
+    text = re.sub(r" (PUBLIKASI )?BULANAN$", "", text)
     return TITLE_ALIASES.get(text, text)
 
 
@@ -64,6 +66,8 @@ def number_lines(lines):
             continue
         mark, rest = m.groups()
         if len(mark) == 1 and mark.isupper() and rest.isupper() and " " not in rest:
+            continue
+        if VALUE_ONLY_RE.match(rest):
             continue
         rank = rank_of(mark, stack)
         while stack and stack[-1][0] >= rank:

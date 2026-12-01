@@ -204,3 +204,49 @@ def test_judul_komitmen_variasi_bulanan_dan_kontinjen():
             ("LAPORAN KOMITMEN DAN KONTINJENSI", "I"),
             ("LAPORAN KOMITMEN DAN KONTINJENSI", "I.1"),
         ]
+
+
+def test_judul_komitmen_publikasi_bulanan_mega_syariah():
+    lines = [
+        "LAPORAN KOMITMEN DAN KONTINJENSI PUBLIKASI BULANAN",
+        "I TAGIHAN KOMITMEN 662.831",
+        "1 Fasilitas pembiayaan yang belum ditarik -",
+    ]
+    hasil = number_lines(lines)
+    assert [(b, n) for b, n, _ in hasil] == [
+        ("LAPORAN KOMITMEN DAN KONTINJENSI", "I"),
+        ("LAPORAN KOMITMEN DAN KONTINJENSI", "I.1"),
+    ]
+
+
+def test_dana_investasi_bagian_sendiri_mega_syariah():
+    lines = [
+        "LIABILITAS",
+        "12. Liabilitas lainnya 303.345",
+        "13. Dana investasi profit sharing -",
+        "TOTAL LIABILITAS 15.808.502",
+        "DANA INVESTASI",
+        "13 Akad Mudarabah -",
+        "14 Akad Lainnya -",
+    ]
+    hasil = number_lines(lines)
+    assert [(b, n) for b, n, _ in hasil] == [
+        ("LIABILITAS", "12"),
+        ("LIABILITAS", "13"),
+        ("DANA INVESTASI", "13"),
+        ("DANA INVESTASI", "14"),
+    ]
+
+
+def test_baris_nilai_saja_bukan_butir():
+    lines = [
+        "LAPORAN KOMITMEN DAN KONTINJENSI",
+        "I. TAGIHAN KOMITMEN 662.831",
+        "1. Fasilitas pembiayaan yang belum ditarik -",
+        "2. Posisi valas yang akan diterima dari transaksi spot dan",
+        "6 62.831",
+        "forward",
+        "3. Lainnya -",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["I", "I.1", "I.2", "I.3"]
