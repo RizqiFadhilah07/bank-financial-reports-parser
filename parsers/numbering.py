@@ -17,6 +17,11 @@ DATE_RE = re.compile(
     re.IGNORECASE,
 )
 VALUE_ONLY_RE = re.compile(r"^[\d.,()\s/-]+$")
+PAGE_NOISE_RE = re.compile(
+    r"^((Tabel|Form) \d+\.|Laporan .+ (Publikasi )?Bulanan$|Aplikasi Pelaporan Online|Rutin$|"
+    r"Nama Lembaga Jasa Keuangan|Posisi Laporan|(No\. )?POS-POS INDIVIDUAL$|"
+    r"Pos-Pos Individual$|Tanggal Cetak)"
+)
 TITLE_ALIASES = {
     "PENDAPATAN/BEBAN NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
     "LAPORAN KOMITMEN DAN KONTINJEN": "LAPORAN KOMITMEN DAN KONTINJENSI",
@@ -53,6 +58,8 @@ def number_lines(lines):
     for line in lines:
         line = line.strip()
         if DATE_RE.match(line):
+            continue
+        if PAGE_NOISE_RE.match(line):
             continue
         title = normalize_title(line)
         if title in SECTION_TITLES:

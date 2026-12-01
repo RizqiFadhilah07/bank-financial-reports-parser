@@ -250,3 +250,46 @@ def test_baris_nilai_saja_bukan_butir():
     ]
     hasil = number_lines(lines)
     assert [nomor for _, nomor, _ in hasil] == ["I", "I.1", "I.2", "I.3"]
+
+
+
+def test_kaki_halaman_tidak_memutus_sub_butir_aladin():
+    lines = [
+        "LIABILITAS",
+        "2. Dana investasi non profit sharing 10.886.168",
+        "a. Giro 6.263",
+        "Tanggal Cetak 13/02/2026 11.14.09 WIB Dicetak Oleh pengguna 2 dari 4",
+        "Tabel 01. A",
+        "Laporan Posisi Keuangan Publikasi Bulanan",
+        "Aplikasi Pelaporan Online OJK (APOLO)",
+        "Rutin",
+        "Nama Lembaga Jasa Keuangan : PT Bank ALADIN SYARIAH Tbk",
+        "Posisi Laporan : Januari 2026",
+        "Pos-Pos Individual",
+        "b. Tabungan 1.306.765",
+        "c. Deposito 9.573.140",
+        "3. Uang elektronik 0",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["2", "2.a", "2.b", "2.c", "3"]
+
+
+def test_header_halaman_format_april_aladin():
+    lines = [
+        "LIABILITAS",
+        "2. Dana investasi non profit sharing 10.932.755",
+        "a. Giro 8.825",
+        "Tanggal Cetak 19/05/2026 17.23.20 WIB Dicetak Oleh pengguna 2 dari 5",
+        "Form 01. A",
+        "Laporan Posisi Keuangan Bulanan",
+        "Aplikasi Pelaporan Online OJK (APOLO)",
+        "Rutin",
+        "Nama Lembaga Jasa Keuangan : PT Bank ALADIN SYARIAH Tbk",
+        "Posisi Laporan : April 2026",
+        "No. POS-POS INDIVIDUAL",
+        "b. Tabungan 1.656.955",
+        "c. Deposito 9.266.975",
+        "3. Uang elektronik 0",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["2", "2.a", "2.b", "2.c", "3"]
