@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "parsers"))
-from numbering_map import assign_numbers, item_positions, record_blank_out
+from numbering_map import assign_numbers, item_positions, record_blank_out, compute_numbers
 
 # butir: (bagian, nomor, start, end) di teks gabungan, urut menurut start
 ITEMS = [
@@ -114,3 +114,74 @@ def test_posisi_butir_lewati_sisa_kosong():
         ("ASET", "1", 0, 5),
         ("ASET", "3", 6, 13),
     ]
+
+def _hasil_tepat(text, lookup, bank_name):
+    # fake extract_metrics: 'giro' cocok tepat di awal teks, memanggil blank_out sekali
+    modul_saat_ini.blank_out(text, 0, 5)
+    return [(1, "giro", 10, "Giro 10")]
+
+
+def _hasil_kurang_panggilan(text, lookup, bank_name):
+    # fake extract_metrics: mengaku 2 hasil non-fallback tapi hanya 1 panggilan blank_out
+    modul_saat_ini.blank_out(text, 0, 5)
+    return [(1, "giro", 10, "Giro 10"), (2, "tabungan", 20, "Tabungan 20")]
+
+
+def _hasil_dengan_fallback(text, lookup, bank_name):
+    # fallback tidak memanggil blank_out dan tidak dihitung dalam pemeriksaan jumlah
+    modul_saat_ini.blank_out(text, 0, 5)
+    return [
+        (1, "giro", 10, "Giro 10"),
+        (2, "current_tax_expense", None, "[fallback ordinal-1] Pajak penghasilan: -"),
+    ]
+
+
+modul_saat_ini = None
+
+
+def _buat_modul(fake_extract):
+    global modul_saat_ini
+    modul_saat_ini = SimpleNamespace(
+        extract_metrics=fake_extract,
+        blank_out=lambda text, start, end: text[:start] + " " * (end - start) + text[end:],
+    )
+    return modul_saat_ini
+
+
+def test_compute_numbers_posisi_tepat():
+    modul = _buat_modul(_hasil_tepat)
+    text = "Giro 10"
+    numbered = [("LIABILITAS", "1.a", "Giro 10")]
+    hasil = compute_numbers(modul, text, [], "BSI", {"giro": "Liabilities"}, numbered, _bersih)
+    assert hasil == {"giro": ("LIABILITAS", "1.a")}
+
+
+def test_compute_numbers_jumlah_tidak_sama_mengembalikan_none():
+    modul = _buat_modul(_hasil_kurang_panggilan)
+    text = "Giro 10"
+    numbered = [("LIABILITAS", "1.a", "Giro 10")]
+    hasil = compute_numbers(
+        modul, text, [], "BSI",
+        {"giro": "Liabilities", "tabungan": "Liabilities"}, numbered, _bersih,
+    )
+    assert hasil is None
+
+
+def test_compute_numbers_fallback_tidak_dihitung_dalam_pemeriksaan_jumlah():
+    modul = _buat_modul(_hasil_dengan_fallback)
+    text = "Giro 10"
+    numbered = [("LIABILITAS", "1.a", "Giro 10")]
+    hasil = compute_numbers(
+        modul, text, [], "BSI",
+        {"giro": "Liabilities", "current_tax_expense": "Profit or Loss"},
+        numbered, _bersih,
+    )
+    assert hasil == {"giro": ("LIABILITAS", "1.a")}
+
+
+def test_compute_numbers_memulihkan_blank_out_asli_setelah_selesai():
+    modul = _buat_modul(_hasil_tepat)
+    asli = modul.blank_out
+    compute_numbers(modul, "Giro 10", [], "BSI", {"giro": "Liabilities"},
+                     [("LIABILITAS", "1.a", "Giro 10")], _bersih)
+    assert modul.blank_out is asli

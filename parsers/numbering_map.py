@@ -48,3 +48,21 @@ def item_positions(numbered, text, bersihkan):
         items.append((bagian, nomor, p, p + len(r)))
         cursor = p + len(r)
     return items
+
+
+def compute_numbers(modul, text, lookup, bank_name, cat, numbered, bersihkan):
+    with record_blank_out(modul) as calls:
+        results = modul.extract_metrics(text, lookup, bank_name)
+    
+    non_fb = [r for r in results if not r[3].startswith("[fallback")]
+    if len(non_fb) != len(calls):
+        return None
+
+    posmap = {r[1]: calls[i] for i, r in enumerate(non_fb)}
+    items = item_positions(numbered, text, bersihkan)
+    entries = [
+        (alias, cat[alias], start)
+        for alias, (start, _end) in posmap.items()
+        if alias in cat
+    ]
+    return assign_numbers(entries, items)
