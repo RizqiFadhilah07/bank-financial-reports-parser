@@ -1,8 +1,10 @@
+import pytest
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "parsers"))
-from numbering_map import assign_numbers
+from numbering_map import assign_numbers, rekam_blank_out
 
 # butir: (bagian, nomor, start, end) di teks gabungan, urut menurut start
 ITEMS = [
@@ -45,3 +47,29 @@ def test_kategori_tidak_dicocokkan_ke_bagian():
 
 def test_sebelum_butir_pertama_tanpa_nomor():
     assert assign_numbers([("x", "Assets", 10)], ITEMS) == {}
+
+
+def _modul_palsu():
+    # meniru extractor.blank_out: ganti text[start:end] dengan spasi sepanjang sama
+    return SimpleNamespace(
+        blank_out=lambda text, start, end: text[:start] + " " * (end - start) + text[end:]
+    )
+
+
+def test_rekam_blank_out_mencatat_posisi_dan_memulihkan():
+    modul = _modul_palsu()
+    asli = modul.blank_out
+    with rekam_blank_out(modul) as calls:
+        hasil = modul.blank_out("abcdef", 1, 3)
+    assert hasil == "a  def"
+    assert calls == [(1, 3)]
+    assert modul.blank_out is asli
+
+
+def test_rekam_blank_out_memulihkan_setelah_galat():
+    modul = _modul_palsu()
+    asli = modul.blank_out
+    with pytest.raises(ValueError):
+        with rekam_blank_out(modul):
+            raise ValueError("galat buatan")
+    assert modul.blank_out is asli

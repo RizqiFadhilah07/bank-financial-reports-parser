@@ -1,4 +1,5 @@
 import bisect
+from contextlib import contextmanager
 
 KATEGORI_NERACA = {"Assets", "Liabilities", "Equity", "Financing"}
 
@@ -16,3 +17,19 @@ def assign_numbers(entries, items):
         if posisi == start:
             hasil[alias] = (bagian, nomor)
     return hasil
+
+
+@contextmanager
+def rekam_blank_out(modul):
+    asli = modul.blank_out
+    calls = []
+
+    def perekam(text, start, end):
+        calls.append((start, end))
+        return asli(text, start, end)
+
+    modul.blank_out = perekam
+    try:
+        yield calls
+    finally:
+        modul.blank_out = asli
