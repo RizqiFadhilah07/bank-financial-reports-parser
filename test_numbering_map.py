@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "parsers"))
-from numbering_map import assign_numbers, rekam_blank_out
+from numbering_map import assign_numbers, item_positions, record_blank_out
 
 # butir: (bagian, nomor, start, end) di teks gabungan, urut menurut start
 ITEMS = [
@@ -59,7 +59,7 @@ def _modul_palsu():
 def test_rekam_blank_out_mencatat_posisi_dan_memulihkan():
     modul = _modul_palsu()
     asli = modul.blank_out
-    with rekam_blank_out(modul) as calls:
+    with record_blank_out(modul) as calls:
         hasil = modul.blank_out("abcdef", 1, 3)
     assert hasil == "a  def"
     assert calls == [(1, 3)]
@@ -70,6 +70,37 @@ def test_rekam_blank_out_memulihkan_setelah_galat():
     modul = _modul_palsu()
     asli = modul.blank_out
     with pytest.raises(ValueError):
-        with rekam_blank_out(modul):
+        with record_blank_out(modul):
             raise ValueError("galat buatan")
     assert modul.blank_out is asli
+
+
+def _bersih(rest):
+    # pengganti clean_text([rest]).strip(): ringkas spasi berlebih
+    return " ".join(rest.split())
+
+
+def test_posisi_butir_penunjuk_maju_untuk_label_sama():
+    # seperti 'Lainnya -' di ASET 9.c dan EKUITAS 16.e
+    text = "Lainnya - Giro 10 Lainnya -"
+    numbered = [("ASET", "9.c", "Lainnya -"), ("EKUITAS", "16.e", "Lainnya -")]
+    assert item_positions(numbered, text, _bersih) == [
+        ("ASET", "9.c", 0, 9),
+        ("EKUITAS", "16.e", 18, 27),
+    ]
+
+
+def test_posisi_butir_buang_yang_tidak_ditemukan():
+    text = "Kas 5 Giro 10"
+    numbered = [("ASET", "1", "Kas 5"), ("ASET", "2", "Tidak ada"), ("ASET", "3", "Giro 10")]
+    assert item_positions(numbered, text, _bersih) == [
+        ("ASET", "1", 0, 5),
+        ("ASET", "3", 6, 13),
+    ]
+
+
+def test_posisi_butir_memakai_fungsi_bersihkan():
+    # rest mentah berspasi ganda; di teks gabungan sudah satu spasi
+    text = "Kas 5"
+    numbered = [("ASET", "1", "  Kas    5  ")]
+    assert item_positions(numbered, text, _bersih) == [("ASET", "1", 0, 5)]

@@ -20,16 +20,29 @@ def assign_numbers(entries, items):
 
 
 @contextmanager
-def rekam_blank_out(modul):
+def record_blank_out(modul):
     asli = modul.blank_out
     calls = []
 
-    def perekam(text, start, end):
+    def recorder(text, start, end):
         calls.append((start, end))
         return asli(text, start, end)
 
-    modul.blank_out = perekam
+    modul.blank_out = recorder
     try:
         yield calls
     finally:
         modul.blank_out = asli
+
+
+def item_positions(numbered, text, bersihkan):
+    items = []
+    cursor = 0
+    for bagian, nomor, rest in numbered:
+        r = bersihkan(rest)
+        p = text.find(r, cursor)
+        if p < 0:
+            continue
+        items.append((bagian, nomor, p, p + len(r)))
+        cursor = p + len(r)
+    return items
