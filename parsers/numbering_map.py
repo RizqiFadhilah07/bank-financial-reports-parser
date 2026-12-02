@@ -40,6 +40,8 @@ def item_positions(numbered, text, bersihkan):
     cursor = 0
     for bagian, nomor, rest in numbered:
         r = bersihkan(rest)
+        if not r:
+            continue
         p = text.find(r, cursor)
         if p < 0:
             continue

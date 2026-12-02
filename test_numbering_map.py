@@ -104,3 +104,13 @@ def test_posisi_butir_memakai_fungsi_bersihkan():
     text = "Kas 5"
     numbered = [("ASET", "1", "  Kas    5  ")]
     assert item_positions(numbered, text, _bersih) == [("ASET", "1", 0, 5)]
+
+
+def test_posisi_butir_lewati_sisa_kosong():
+    # butir tanpa teks (setelah dibersihkan kosong) tidak boleh jadi butir panjang nol
+    text = "Kas 5 Giro 10"
+    numbered = [("ASET", "1", "Kas 5"), ("ASET", "2", "   "), ("ASET", "3", "Giro 10")]
+    assert item_positions(numbered, text, _bersih) == [
+        ("ASET", "1", 0, 5),
+        ("ASET", "3", 6, 13),
+    ]
