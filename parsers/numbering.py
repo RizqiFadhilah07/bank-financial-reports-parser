@@ -17,6 +17,7 @@ DATE_RE = re.compile(
     re.IGNORECASE,
 )
 VALUE_ONLY_RE = re.compile(r"^[\d.,()\s/-]+$")
+CODE_PREFIX_RE = re.compile(r"^\d{2}[a-z]\s+")
 PAGE_NOISE_RE = re.compile(
     r"^((Tabel|Form) \d+\.|Laporan .+ (Publikasi )?Bulanan$|Aplikasi Pelaporan Online|Rutin$|"
     r"Nama Lembaga Jasa Keuangan|Posisi Laporan|(No\. )?POS-POS INDIVIDUAL$|"
@@ -56,7 +57,7 @@ def number_lines(lines):
     section = None
     stack = []
     for line in lines:
-        line = line.strip()
+        line = CODE_PREFIX_RE.sub("", line.strip())
         if DATE_RE.match(line):
             continue
         if PAGE_NOISE_RE.match(line):

@@ -293,3 +293,17 @@ def test_header_halaman_format_april_aladin():
     ]
     hasil = number_lines(lines)
     assert [nomor for _, nomor, _ in hasil] == ["2", "2.a", "2.b", "2.c", "3"]
+
+
+def test_awalan_kode_baris_cimb_dibuang():
+    lines = [
+        "ASET",
+        "13. Cadangan kerugian penurunan nilai aset keuangan -/-",
+        "22a a. Surat berharga yang dimiliki (2,595)",
+        "22b b. Kredit yang diberikan dan pembiayaan syariah (3,852,042)",
+        "22c c. Lainnya (7,354)",
+        "14. Aset tidak berwujud 1,431,379",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["13", "13.a", "13.b", "13.c", "14"]
+    assert hasil[1][2].startswith("Surat berharga")
