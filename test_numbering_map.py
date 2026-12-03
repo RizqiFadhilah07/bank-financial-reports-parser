@@ -185,3 +185,44 @@ def test_compute_numbers_memulihkan_blank_out_asli_setelah_selesai():
     compute_numbers(modul, "Giro 10", [], "BSI", {"giro": "Liabilities"},
                      [("LIABILITAS", "1.a", "Giro 10")], _bersih)
     assert modul.blank_out is asli
+
+# --- build_nomor_json ---
+from datetime import date
+from numbering_map import build_nomor_json
+
+
+def test_build_nomor_json_struktur_nested():
+    hasil = build_nomor_json([
+        ("BSI", date(2026, 8, 1), {"giro": ("LIABILITAS", "1.a"), "cash": ("ASET", "1")}),
+    ])
+    assert hasil == {
+        "BSI": {"2026-08-01": {
+            "giro": {"bagian": "LIABILITAS", "nomor": "1.a"},
+            "cash": {"bagian": "ASET", "nomor": "1"},
+        }}
+    }
+
+
+def test_build_nomor_json_beberapa_bank_dan_periode():
+    hasil = build_nomor_json([
+        ("BSI", date(2026, 8, 1), {"cash": ("ASET", "1")}),
+        ("BSI", date(2026, 10, 1), {"cash": ("ASET", "1")}),
+        ("Aladin", date(2026, 8, 1), {"cash": ("ASET", "1")}),
+    ])
+    assert set(hasil) == {"BSI", "Aladin"}
+    assert set(hasil["BSI"]) == {"2026-08-01", "2026-10-01"}
+
+
+def test_build_nomor_json_periode_ditolak_dilewati():
+    # compute_numbers return None (jumlah panggilan tidak cocok) atau file gambar
+    hasil = build_nomor_json([
+        ("Mega Syariah", date(2026, 1, 1), None),
+        ("BSI", date(2026, 8, 1), {"cash": ("ASET", "1")}),
+    ])
+    assert "Mega Syariah" not in hasil
+    assert "BSI" in hasil
+
+
+def test_build_nomor_json_periode_tanpa_nomor_tetap_ada_kosong():
+    hasil = build_nomor_json([("BSI", date(2026, 8, 1), {})])
+    assert hasil == {"BSI": {"2026-08-01": {}}}

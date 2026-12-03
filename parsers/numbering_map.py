@@ -53,7 +53,7 @@ def item_positions(numbered, text, bersihkan):
 def compute_numbers(modul, text, lookup, bank_name, cat, numbered, bersihkan):
     with record_blank_out(modul) as calls:
         results = modul.extract_metrics(text, lookup, bank_name)
-    
+
     non_fb = [r for r in results if not r[3].startswith("[fallback")]
     if len(non_fb) != len(calls):
         return None
@@ -66,3 +66,15 @@ def compute_numbers(modul, text, lookup, bank_name, cat, numbered, bersihkan):
         if alias in cat
     ]
     return assign_numbers(entries, items)
+
+
+def build_nomor_json(hasil):
+    out = {}
+    for bank, periode, numbers in hasil:
+        if numbers is None:
+            continue
+        out.setdefault(bank, {})[periode.isoformat()] = {
+            alias: {"bagian": bagian, "nomor": nomor}
+            for alias, (bagian, nomor) in numbers.items()
+        }
+    return out
