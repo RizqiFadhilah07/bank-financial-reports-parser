@@ -15,5 +15,6 @@ downloads_backup/
 backfill_source_url.py
 test_diag_error.py
 konteks_2026-11-04.md
+konteks_*.md
 notes.db
 notes.db-journal
