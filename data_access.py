@@ -1,7 +1,11 @@
 import pandas as pd
 import re
+import json
 
+from pathlib import Path
 from db import get_connection
+
+NOMOR_JSON_PATH = Path(__file__).resolve().parent / "baseline" / "nomor_metrik.json"
 
 def _query_df(sql, params=()):
     conn = get_connection()
@@ -88,3 +92,19 @@ def get_findings(month=None):
             rows.append((rule, bank, period, detail))
     df = pd.DataFrame(rows, columns=["rule", "bank_name", "period_date", "detail"])
     return naming_metric(df, get_metric_dict())
+
+
+def load_metric_number(path=NOMOR_JSON_PATH):
+    p = Path(path)
+    if not p.exists():
+        return {}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def attach_number(df, nomor_map, bank_name, period_date):
+    periode = period_date.isoformat() if hasattr(period_date, "isoformat") else str(period_date)
+    per_alias = nomor_map.get(bank_name, {}).get(periode, {})
+    return df.assign(
+        bagian=df["metric_alias"].map(lambda a: per_alias.get(a, {}).get("bagian", "-")),
+        nomor=df["metric_alias"].map(lambda a: per_alias.get(a, {}).get("nomor", "-")),
+    )

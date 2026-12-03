@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from data_access import get_banks, get_metrics, get_reports
+from data_access import get_banks, get_metrics, get_reports, attach_number, get_banks, get_metrics, get_reports, load_metric_number
 from labels import REASON_LABELS, STATUS_LABELS
 from notes import add_flag, list_flags
 
@@ -18,6 +18,11 @@ def load_reports():
 def load_metrics(bank_name, period_date):
     return get_metrics(bank_name, period_date)
 
+@st.cache_data(ttl=300)
+def load_number():
+    return load_metric_number()
+
+
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
          "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
@@ -26,6 +31,10 @@ def format_periode(d):
 
 COLUMN_CONFIG = {
     "metric_name": st.column_config.TextColumn("Nama metrik", pinned=True),
+    "nomor": st.column_config.TextColumn(
+        "No.",
+        help="Nomor butir di PDF asli untuk bank & periode ini. '-' jika baris total/tanpa nomor.",
+    ),
     "flag_status": st.column_config.TextColumn("Ditandai", help="Status tanda yang belum selesai. '-' berarti belum ditandai.",),
     "value": st.column_config.NumberColumn(
         "Nilai (juta Rp)",
@@ -91,6 +100,7 @@ flag_by_alias = dict(zip(open_flags["metric_alias"], open_flags["status"]))
 metrics_df = metrics_df.assign(
     flag_status=metrics_df["metric_alias"].map(flag_by_alias).map(STATUS_LABELS).fillna("-")
 )
+metrics_df = attach_number(metrics_df, load_number(), selected_bank, selected_period)
 selected_columns = st.sidebar.multiselect(
     "Kolom yang ditampilkan",
     list(COLUMN_CONFIG),
