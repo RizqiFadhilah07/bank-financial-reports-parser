@@ -4,7 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "parsers"))
-from numbering_map import assign_numbers, item_positions, record_blank_out, compute_numbers
+from parsers.numbering_map import assign_numbers, item_positions, record_blank_out, compute_numbers, build_nomor_json
+from datetime import date
 
 # butir: (bagian, nomor, start, end) di teks gabungan, urut menurut start
 ITEMS = [
@@ -185,10 +186,6 @@ def test_compute_numbers_memulihkan_blank_out_asli_setelah_selesai():
     compute_numbers(modul, "Giro 10", [], "BSI", {"giro": "Liabilities"},
                      [("LIABILITAS", "1.a", "Giro 10")], _bersih)
     assert modul.blank_out is asli
-
-# --- build_nomor_json ---
-from datetime import date
-from numbering_map import build_nomor_json
 
 
 def test_build_nomor_json_struktur_nested():
