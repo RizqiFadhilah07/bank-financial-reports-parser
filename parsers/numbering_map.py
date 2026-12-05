@@ -2,19 +2,41 @@ import bisect
 from contextlib import contextmanager
 
 KATEGORI_NERACA = {"Assets", "Liabilities", "Equity", "Financing"}
+BAGIAN_NERACA = {"ASET", "LIABILITAS", "EKUITAS", "DANA INVESTASI"}
+KATEGORI_LABA_RUGI = {
+    "Operating Income",
+    "Operating Expense",
+    "Non Operating Income & Expense",
+    "Profit or Loss",
+    "Other Comprehensive Income",
+    "Profit Distribution",
+}
+BAGIAN_LABA_RUGI = {
+    "PENDAPATAN DAN BEBAN OPERASIONAL",
+    "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENGHASILAN KOMPREHENSIF LAIN",
+}
+BAGIAN_KOMITMEN = {"LAPORAN KOMITMEN DAN KONTINJENSI"}
+
+BAGIAN_PER_KATEGORI = {
+    **{k: BAGIAN_NERACA for k in KATEGORI_NERACA},
+    **{k: BAGIAN_LABA_RUGI for k in KATEGORI_LABA_RUGI},
+    "Commitments & Contingencies": BAGIAN_KOMITMEN,
+}
 
 
 def assign_numbers(entries, items):
     starts = [item[2] for item in items]
     hasil = {}
     for alias, kategori, posisi in entries:
-        if kategori not in KATEGORI_NERACA:
+        bagian_formal = BAGIAN_PER_KATEGORI.get(kategori)
+        if bagian_formal is None:
             continue
         k = bisect.bisect_right(starts, posisi) - 1
         if k < 0:
             continue
         bagian, nomor, start, _end = items[k]
-        if posisi == start:
+        if posisi == start and bagian in bagian_formal:
             hasil[alias] = (bagian, nomor)
     return hasil
 

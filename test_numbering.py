@@ -307,3 +307,74 @@ def test_awalan_kode_baris_cimb_dibuang():
     hasil = number_lines(lines)
     assert [nomor for _, nomor, _ in hasil] == ["13", "13.a", "13.b", "13.c", "14"]
     assert hasil[1][2].startswith("Surat berharga")
+
+
+
+def test_judul_non_operasional_dengan_kurung_konvensional():
+    # BNI, Mandiri, CIMB Niaga, dst.: 'PENDAPATAN (BEBAN) NON OPERASIONAL'
+    lines = [
+        "PENDAPATAN DAN BEBAN OPERASIONAL",
+        "A. Pendapatan dan Beban Bunga",
+        "PENDAPATAN (BEBAN) NON OPERASIONAL",
+        "1. Keuntungan (kerugian) penjualan aset tetap dan inventaris 2,625",
+        "2. Pendapatan (beban) non operasional lainnya 35,227",
+    ]
+    hasil = number_lines(lines)
+    assert [(b, n) for b, n, _ in hasil] == [
+        ("PENDAPATAN DAN BEBAN OPERASIONAL", "A"),
+        ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "1"),
+        ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "2"),
+    ]
+
+
+def test_judul_oci_diawali_angka_bsi():
+    # BSI: judul bagian tertulis '1. PENGHASILAN KOMPREHENSIF LAIN'
+    lines = [
+        "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+        "1. Keuntungan/kerugian penjualan aset tetap dan inventaris 435",
+        "2. Pendapatan/beban non operasional lainnya (174.684)",
+        "1. PENGHASILAN KOMPREHENSIF LAIN",
+        "Pos-pos yang tidak akan direklasifikasi ke laba rugi 60.822",
+        "a. Keuntungan yang berasal dari revaluasi aset tetap -",
+        "b. Keuntungan/kerugian pengukuran kembali program pensiun 60.822",
+        "2. Pos-pos yang akan direklasifikasi ke laba rugi (490.524)",
+    ]
+    hasil = number_lines(lines)
+    assert [(b, n) for b, n, _ in hasil] == [
+        ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "1"),
+        ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "2"),
+        ("PENGHASILAN KOMPREHENSIF LAIN", "a"),
+        ("PENGHASILAN KOMPREHENSIF LAIN", "b"),
+        ("PENGHASILAN KOMPREHENSIF LAIN", "2"),
+    ]
+
+
+def test_judul_komitmen_title_case_aladin():
+    # Aladin: judul bagian Title Case; jangan dibuang sebagai judul halaman
+    lines = [
+        "PENGHASILAN KOMPREHENSIF LAIN",
+        "c. Lainnya 0",
+        "Laporan Komitmen dan Kontinjensi Bulanan",
+        "I. TAGIHAN KOMITMEN 0",
+        "1. Fasilitas pinjaman/pembiayaan yang belum ditarik 0",
+    ]
+    hasil = number_lines(lines)
+    assert [(b, n) for b, n, _ in hasil] == [
+        ("PENGHASILAN KOMPREHENSIF LAIN", "c"),
+        ("LAPORAN KOMITMEN DAN KONTINJENSI", "I"),
+        ("LAPORAN KOMITMEN DAN KONTINJENSI", "I.1"),
+    ]
+
+
+def test_judul_bagian_berulang_di_halaman_lanjutan_tidak_memutus_induk():
+    # Aladin: judul bagian diulang di halaman berikutnya, sub-butir tetap milik induknya
+    lines = [
+        "Laporan Komitmen dan Kontinjensi Bulanan",
+        "III. TAGIHAN KONTINJENSI 579",
+        "1. Garansi yang diterima 0",
+        "Laporan Komitmen dan Kontinjensi Bulanan",
+        "2. Pendapatan bunga dalam penyelesaian 579",
+        "a. Pendapatan murabahah 100",
+    ]
+    hasil = number_lines(lines)
+    assert [nomor for _, nomor, _ in hasil] == ["III", "III.1", "III.2", "III.2.a"]

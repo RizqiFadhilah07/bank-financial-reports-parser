@@ -25,7 +25,10 @@ PAGE_NOISE_RE = re.compile(
 )
 TITLE_ALIASES = {
     "PENDAPATAN/BEBAN NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENDAPATAN (BEBAN) NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "1. PENGHASILAN KOMPREHENSIF LAIN": "PENGHASILAN KOMPREHENSIF LAIN",
     "LAPORAN KOMITMEN DAN KONTINJEN": "LAPORAN KOMITMEN DAN KONTINJENSI",
+    "LAPORAN KOMITMEN DAN KONTINJENSI": "LAPORAN KOMITMEN DAN KONTINJENSI",
 }
 
 
@@ -48,8 +51,8 @@ def rank_of(mark, stack):
 def normalize_title(line):
     text = re.sub(r"\s*/\s*", "/", line.strip())
     text = re.sub(r"\s+", " ", text)
-    text = re.sub(r" (PUBLIKASI )?BULANAN$", "", text)
-    return TITLE_ALIASES.get(text, text)
+    text = re.sub(r" (PUBLIKASI )?BULANAN$", "", text, flags=re.IGNORECASE)
+    return TITLE_ALIASES.get(text.upper(), text)
 
 
 def number_lines(lines):
@@ -60,12 +63,13 @@ def number_lines(lines):
         line = CODE_PREFIX_RE.sub("", line.strip())
         if DATE_RE.match(line):
             continue
-        if PAGE_NOISE_RE.match(line):
-            continue
         title = normalize_title(line)
         if title in SECTION_TITLES:
-            section = title
-            stack = []
+            if title != section:
+                section = title
+                stack = []
+            continue
+        if PAGE_NOISE_RE.match(line):
             continue
         m = DOT_RE.match(line) or SPACE_RE.match(line)
         if m is None and line[:1].isupper():

@@ -223,3 +223,51 @@ def test_build_nomor_json_periode_ditolak_dilewati():
 def test_build_nomor_json_periode_tanpa_nomor_tetap_ada_kosong():
     hasil = build_nomor_json([("BSI", date(2026, 8, 1), {})])
     assert hasil == {"BSI": {"2026-08-01": {}}}
+
+
+# butir non-neraca: (bagian, nomor, start, end)
+ITEMS_NON_NERACA = [
+    ("PENDAPATAN DAN BEBAN OPERASIONAL", "A.1", 100, 115),
+    ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "2", 200, 215),
+    ("PENGHASILAN KOMPREHENSIF LAIN", "a", 300, 310),
+    ("LAPORAN KOMITMEN DAN KONTINJENSI", "II.1", 400, 420),
+    ("DANA INVESTASI", "13", 500, 510),
+]
+
+
+def test_laba_rugi_di_bagian_laba_rugi_dapat_nomor():
+    hasil = assign_numbers(
+        [
+            ("interest_income", "Operating Income", 100),
+            ("other_non_operating", "Non Operating Income & Expense", 200),
+            ("revaluation_oci", "Other Comprehensive Income", 300),
+        ],
+        ITEMS_NON_NERACA,
+    )
+    assert hasil == {
+        "interest_income": ("PENDAPATAN DAN BEBAN OPERASIONAL", "A.1"),
+        "other_non_operating": ("PENDAPATAN DAN BEBAN NON OPERASIONAL", "2"),
+        "revaluation_oci": ("PENGHASILAN KOMPREHENSIF LAIN", "a"),
+    }
+
+
+def test_komitmen_di_bagian_komitmen_dapat_nomor():
+    hasil = assign_numbers([("unused_credit_commitments", "Commitments & Contingencies", 400)], ITEMS_NON_NERACA)
+    assert hasil == {"unused_credit_commitments": ("LAPORAN KOMITMEN DAN KONTINJENSI", "II.1")}
+
+
+def test_komitmen_salah_bagian_tanpa_nomor():
+    # seperti accrued_profit_sharing_income di BTPN Oktober: mendarat tepat di bagian laba rugi
+    hasil = assign_numbers([("accrued_profit_sharing_income", "Commitments & Contingencies", 100)], ITEMS_NON_NERACA)
+    assert hasil == {}
+
+
+def test_neraca_di_bagian_laba_rugi_tanpa_nomor():
+    hasil = assign_numbers([("cash", "Assets", 100)], ITEMS_NON_NERACA)
+    assert hasil == {}
+
+
+def test_liabilitas_di_bagian_dana_investasi_tetap_bernomor():
+    # profit_sharing_investment_funds (Liabilities) di bagian DANA INVESTASI
+    hasil = assign_numbers([("profit_sharing_investment_funds", "Liabilities", 500)], ITEMS_NON_NERACA)
+    assert hasil == {"profit_sharing_investment_funds": ("DANA INVESTASI", "13")}
