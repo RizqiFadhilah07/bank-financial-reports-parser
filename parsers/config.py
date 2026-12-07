@@ -81,3 +81,47 @@ NUMBER_RE = re.compile(r"\(?-?\d[\d.,]*\)?")
 NEG_RE = re.compile(r"\b(beban|rugi|kerugian|biaya)\b", re.IGNORECASE)
 POS_RE = re.compile(r"\b(laba|keuntungan|pendapatan|penghasilan)\b", re.IGNORECASE)
 PAREN_NUM_RE = re.compile(r"\(\s*\d[\d.,]*\s*\)")
+
+
+# --- Numbering ---
+SECTION_TITLES = {
+    "ASET",
+    "LIABILITAS",
+    "EKUITAS",
+    "DANA INVESTASI",
+    "PENDAPATAN DAN BEBAN OPERASIONAL",
+    "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENGHASILAN KOMPREHENSIF LAIN",
+    "LAPORAN KOMITMEN DAN KONTINJENSI",
+}
+
+TITLE_ALIASES = {
+    "PENDAPATAN/BEBAN NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENDAPATAN (BEBAN) NON OPERASIONAL": "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "1. PENGHASILAN KOMPREHENSIF LAIN": "PENGHASILAN KOMPREHENSIF LAIN",
+    "LAPORAN KOMITMEN DAN KONTINJEN": "LAPORAN KOMITMEN DAN KONTINJENSI",
+    "LAPORAN KOMITMEN DAN KONTINJENSI": "LAPORAN KOMITMEN DAN KONTINJENSI",
+}
+
+KATEGORI_NERACA = {"Assets", "Liabilities", "Equity", "Financing"}
+BAGIAN_NERACA = {"ASET", "LIABILITAS", "EKUITAS", "DANA INVESTASI"}
+KATEGORI_LABA_RUGI = {
+    "Operating Income",
+    "Operating Expense",
+    "Non Operating Income & Expense",
+    "Profit or Loss",
+    "Other Comprehensive Income",
+    "Profit Distribution",
+}
+BAGIAN_LABA_RUGI = {
+    "PENDAPATAN DAN BEBAN OPERASIONAL",
+    "PENDAPATAN DAN BEBAN NON OPERASIONAL",
+    "PENGHASILAN KOMPREHENSIF LAIN",
+}
+BAGIAN_KOMITMEN = {"LAPORAN KOMITMEN DAN KONTINJENSI"}
+
+BAGIAN_PER_KATEGORI = {
+    **{k: BAGIAN_NERACA for k in KATEGORI_NERACA},
+    **{k: BAGIAN_LABA_RUGI for k in KATEGORI_LABA_RUGI},
+    "Commitments & Contingencies": BAGIAN_KOMITMEN,
+}

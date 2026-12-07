@@ -1,28 +1,6 @@
 import bisect
 from contextlib import contextmanager
-
-KATEGORI_NERACA = {"Assets", "Liabilities", "Equity", "Financing"}
-BAGIAN_NERACA = {"ASET", "LIABILITAS", "EKUITAS", "DANA INVESTASI"}
-KATEGORI_LABA_RUGI = {
-    "Operating Income",
-    "Operating Expense",
-    "Non Operating Income & Expense",
-    "Profit or Loss",
-    "Other Comprehensive Income",
-    "Profit Distribution",
-}
-BAGIAN_LABA_RUGI = {
-    "PENDAPATAN DAN BEBAN OPERASIONAL",
-    "PENDAPATAN DAN BEBAN NON OPERASIONAL",
-    "PENGHASILAN KOMPREHENSIF LAIN",
-}
-BAGIAN_KOMITMEN = {"LAPORAN KOMITMEN DAN KONTINJENSI"}
-
-BAGIAN_PER_KATEGORI = {
-    **{k: BAGIAN_NERACA for k in KATEGORI_NERACA},
-    **{k: BAGIAN_LABA_RUGI for k in KATEGORI_LABA_RUGI},
-    "Commitments & Contingencies": BAGIAN_KOMITMEN,
-}
+from config import BAGIAN_PER_KATEGORI
 
 
 def assign_numbers(entries, items):
