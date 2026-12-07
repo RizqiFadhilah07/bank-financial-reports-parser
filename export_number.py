@@ -30,8 +30,6 @@ def main():
     cur.execute("SELECT DB_NAME(), SUSER_SNAME()")
     db_name, user = cur.fetchone()
     print(f"DB_NAME={db_name} | SUSER_SNAME={user}")
-    if db_name != "bank_data_pipeline_parser_test":
-        raise SystemExit(f"DB salah: {db_name}")
 
     cur.execute(
         """

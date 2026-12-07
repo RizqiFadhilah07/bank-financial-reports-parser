@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from run_monthly import baca_last_run, hitung_due, perlu_jalan, tulis_last_run
+from run_monthly import STEPS, baca_last_run, hitung_due, perlu_jalan, tulis_last_run
 
 
 @pytest.mark.parametrize(
@@ -77,3 +77,13 @@ def test_baca_last_run_dengan_bom(tmp_path):
     path = tmp_path / "last_run.txt"
     path.write_bytes(b"\xef\xbb\xbf2026-11-15")
     assert baca_last_run(path) == date(2026, 11, 15)
+
+
+
+def test_steps_berisi_numbering_non_blocking():
+    assert ("numbering", ["export_number.py"], False) in STEPS
+
+
+def test_urutan_steps_numbering_antara_pipeline_dan_validate():
+    names = [nama for nama, _, _ in STEPS]
+    assert names.index("pipeline") < names.index("numbering") < names.index("validate")

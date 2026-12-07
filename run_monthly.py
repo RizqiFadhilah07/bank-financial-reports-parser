@@ -16,6 +16,7 @@ STEPS = [
     ("scrapers", ["run_scrapers.py"], False),
     ("register", ["register_downloads.py", "--apply"], True),
     ("pipeline", ["pipeline.py"], True),
+    ("numbering", ["export_number.py"], False),
     ("validate", ["validate.py"], False),
 ]
 
