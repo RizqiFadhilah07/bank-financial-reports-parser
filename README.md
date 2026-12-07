@@ -13,7 +13,8 @@ run_monthly.py
   1. run_scrapers.py               unduh PDF 13 bank ke downloads/<kode>/
   2. register_downloads.py --apply catat file baru ke tabel financial_reports (status 'downloaded')
   3. pipeline.py                   proses semua laporan 'downloaded' -> status 'parsed'
-  4. validate.py                   5 aturan validasi, kode keluar 1 bila ada temuan
+  4. export_number.py              ekspor penomoran metrik ke baseline/nomor_metrik.json
+  5. validate.py                   5 aturan validasi, kode keluar 1 bila ada temuan
 ```
 
 - `run_monthly.py` hanya bekerja pada **tanggal 15** dan **hari terakhir bulan**. Di hari lain ia mencetak "dilewati" dan keluar dengan kode 0. Penjadwalan harian (Task Scheduler Windows) cukup memanggilnya tiap hari.
@@ -102,6 +103,7 @@ Seed hanya `INSERT` dan menolak berjalan bila ada tabel master yang sudah terisi
 .venv\Scripts\python.exe register_downloads.py            # dry-run
 .venv\Scripts\python.exe register_downloads.py --apply
 .venv\Scripts\python.exe pipeline.py
+.venv\Scripts\python.exe export_number.py
 .venv\Scripts\python.exe validate.py
 ```
 

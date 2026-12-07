@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from data_access import get_banks, get_metrics, get_reports, attach_number, get_banks, get_metrics, get_reports, load_metric_number
+from data_access import attach_number, get_banks, get_metrics, get_reports, load_metric_number
 from labels import REASON_LABELS, STATUS_LABELS
 from notes import add_flag, list_flags
 
