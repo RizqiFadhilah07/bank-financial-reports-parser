@@ -7,9 +7,7 @@ PARSERS = HERE / "parsers"
 if str(PARSERS) not in sys.path:
     sys.path.append(str(PARSERS))
 
-from main import (load_lookup, add_term_variants, apply_sign_convention,
-                  clean_text, read_pages, extract_metrics, get_sign_type,
-                  MIN_TEXT_CHARS)
+from main import (load_lookup, add_term_variants, apply_sign_convention,clean_text, read_pages, extract_metrics, get_sign_type,MIN_TEXT_CHARS) #type: ignore
 
 KATA_KUNCI_BANK = {
     "Aladin": ("bankaladinsyariah", []),
@@ -57,7 +55,7 @@ def extract_preview(conn, bank_name, pdf_file):
     results = [
         (order, alias, 0 if value is None else value, raw_text,
          apply_sign_convention(bank_name, alias, raw_text,
-                               get_sign_type(alias, alias_label[alias], raw_text)))
+                               get_sign_type(alias, alias_label[alias], raw_text, bank_name)))
         for order, alias, value, raw_text in extract_metrics(text, lookup, bank_name)
     ]
     results.sort(key=lambda r: r[0])

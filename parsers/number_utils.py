@@ -1,5 +1,5 @@
 import re
-from config import NEGATIVE_ALIASES, NEG_RE, POS_RE, PAREN_NUM_RE
+from config import NEGATIVE_ALIASES, NEG_RE, POS_RE, PAREN_NUM_RE, RECOVERY_RE, DOUBLE_NEG_RE, PAREN_EXPENSE_BANKS
 
 
 def parse_number(raw):
@@ -23,7 +23,14 @@ def parse_number(raw):
         return None
 
 
-def get_sign_type(alias, label, raw_text=""):
+def get_sign_type(alias, label, raw_text="", bank_name=""):
+    if (
+        bank_name not in PAREN_EXPENSE_BANKS
+        and RECOVERY_RE.search(raw_text)
+        and DOUBLE_NEG_RE.search(raw_text)
+    ):
+        return "+"
+
     if PAREN_NUM_RE.search(raw_text):
         return "-"
 

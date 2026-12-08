@@ -102,8 +102,58 @@ SQL_EMPTY_REPORT = """
     ORDER BY fr.period_date, b.bank_name
 """
 
+SQL_PEMULIHAN = f"""
+SELECT b.bank_name, d.period_date,
+    MAX(CASE WHEN d.metric_alias = 'net_other_operating_income' THEN {SIGNED} END) AS net_other,
+    SUM(CASE WHEN mm.category IN ('Operating Income', 'Operating Expense')
+              AND d.metric_alias NOT IN (
+                  'interest_income', 'interest_expense', 'net_interest_income',
+                  'net_other_operating_income', 'operating_profit_loss',
+                  'fund_distribution_income', 'profit_distribution_to_investment_fund_owners',
+                  'non_profit_sharing_distribution', 'profit_sharing_distribution',
+                  'net_income_after_profit_distribution',
+                  'receivable_income', 'murabahah_income', 'Istishna_income',
+                  'multijasa_income', 'ujrah_income', 'other_receivable_income',
+                  'profit_sharing_income', 'mudharabah_income', 'musyarakah_income',
+                  'other_profit_sharing_income', 'rental_income',
+                  'other_fund_distribution_income', 'mudharabah_muqayyadah_income'
+              )
+             THEN {SIGNED} ELSE 0 END) AS calc_other,
+    MAX(CASE WHEN d.metric_alias = 'impairment_loss_recovery' THEN {SIGNED} END) AS imp_fin,
+    MAX(CASE WHEN d.metric_alias = 'other_non_financial_asset_impairment' THEN {SIGNED} END) AS imp_nonfin
+FROM financial_data d
+JOIN banks b ON b.bank_id = d.bank_id
+JOIN master_metrics mm ON mm.metric_alias = d.metric_alias
+WHERE (? IS NULL OR d.period_date = ?)
+GROUP BY b.bank_name, d.period_date
+ORDER BY d.period_date, b.bank_name
+"""
+
+
+def cek_pemulihan(rows):
+    temuan = []
+    for bank, period, net_other, calc_other, imp_fin, imp_nonfin in rows:
+        if net_other is None or calc_other is None:
+            continue
+        diff = net_other - calc_other
+        if abs(diff) <= 1:
+            continue
+        for alias, imp in (
+            ("impairment_loss_recovery", imp_fin),
+            ("other_non_financial_asset_impairment",imp_nonfin),):
+            if imp and abs(diff + 2 * imp) <= 1:
+                arah = "seharusnya +" if imp < 0 else "seharusnya -"
+                temuan.append((
+                    bank,
+                    period,
+                    f"{alias}={imp} ({arah}) | net_other={net_other} calc={calc_other} diff={diff}",
+                ))
+    return temuan
+
+
 def empty_report(rows):
     return [(b, p, s) for b, p, s in rows if (b, p) not in LAPORAN_TIDAK_TERBACA]
+
 
 def setup_logging():
     LOG_DIR.mkdir(exist_ok=True)
@@ -116,9 +166,11 @@ def setup_logging():
     logger.addHandler(fh)
     logger.addHandler(ch)
 
+
 def fetch(cur, sql, month):
     cur.execute(sql, (month,) * sql.count("?"))
     return cur.fetchall()
+
 
 def not_eligible_metric(rows):
     result = []
@@ -128,6 +180,7 @@ def not_eligible_metric(rows):
             result.append((bank, period, alias))
     return result
 
+
 def run_rules(cur, month):
     return [
         ("neraca", fetch(cur, SQL_NERACA, month)),
@@ -135,7 +188,9 @@ def run_rules(cur, month):
         ("leaking_label", leaking_label(fetch(cur, SQL_LABEL_LEAKING, month))),
         ("metric_hilang", not_eligible_metric(fetch(cur, SQL_ELIGIBLE_METRIC, month))),
         ("laporan_kosong", empty_report(fetch(cur, SQL_EMPTY_REPORT, month))),
+        ("cek_pemulihan", cek_pemulihan(fetch(cur, SQL_PEMULIHAN, month))),
     ]
+
 
 def main():
     ap = argparse.ArgumentParser(description="Validasi data dari financial_data")

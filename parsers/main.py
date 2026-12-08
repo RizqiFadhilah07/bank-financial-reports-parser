@@ -137,7 +137,7 @@ def process_bank(conn, bank_name, pdf_path, period_date, verbose=True):
     results = [
         (order, alias, 0 if value is None else value, raw_text,
          apply_sign_convention(bank_name, alias, raw_text,
-                               get_sign_type(alias, alias_label[alias], raw_text)))
+                               get_sign_type(alias, alias_label[alias], raw_text, bank_name)))
         for order, alias, value, raw_text in raw_results
     ]
     results.sort(key=lambda r: r[0])

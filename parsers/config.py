@@ -81,6 +81,9 @@ NUMBER_RE = re.compile(r"\(?-?\d[\d.,]*\)?")
 NEG_RE = re.compile(r"\b(beban|rugi|kerugian|biaya)\b", re.IGNORECASE)
 POS_RE = re.compile(r"\b(laba|keuntungan|pendapatan|penghasilan)\b", re.IGNORECASE)
 PAREN_NUM_RE = re.compile(r"\(\s*\d[\d.,]*\s*\)")
+RECOVERY_RE = re.compile(r"\bpemulihan\b", re.IGNORECASE)
+DOUBLE_NEG_RE = re.compile(r"-/-\s*\(\s*\d[\d.,]*\s*\)")
+PAREN_EXPENSE_BANKS = {"BTPN Syariah"}
 
 
 # --- Numbering ---
