@@ -72,12 +72,17 @@ def value_from_interrupted(matched_text):
 
 def extract_section_anchored(text, lookup, results, matched):
     for alias, section_header in SECTION_ANCHORED_METRICS.items():
-        match_row = next((row for row in lookup if row[1] == alias), None)
-        if match_row is None:
+        match_rows = [row for row in lookup if row[1] == alias]
+        if not match_rows:
             continue
-        search_term, _, order = match_row
 
-        pos = find_section_anchored(section_header, search_term, text)
+        pos = None
+        order = None
+        for search_term, _, row_order in match_rows:
+            pos = find_section_anchored(section_header, search_term, text)
+            if pos is not None:
+                order = row_order
+                break
         if pos is None:
             continue
         m_start, m_end = pos

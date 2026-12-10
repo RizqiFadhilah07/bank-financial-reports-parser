@@ -8,8 +8,7 @@ from db import get_connection
 from pdf_reader import read_pages, clean_text
 from extractor import extract_metrics
 from number_utils import get_sign_type
-from config import TERM_VARIANTS
-from config import TERM_VARIANTS, SIGN_FLIP_PATTERNS
+from config import GLOBAL_TERM_VARIANTS, TERM_VARIANTS, SIGN_FLIP_PATTERNS
 from diagnose import diagnose_failures, add_history_notes
 
 MIN_TEXT_CHARS = 200
@@ -95,14 +94,17 @@ def save_results(cur, bank_id, period_date, period_type, pdf_path, results):
     )
 
 def add_term_variants(lookup, bank_name):
-    variants = TERM_VARIANTS.get(bank_name, {})
-    if not variants:
-        return lookup
     order_of = {alias: order for _, alias, order in lookup}
-    extra = [(term, alias, order_of[alias])
-             for alias, terms in variants.items() if alias in order_of
-             for term in terms]
-    return sorted(lookup + extra, key=lambda row: len(row[0]), reverse=True)
+    extra = []
+    for source in (GLOBAL_TERM_VARIANTS, TERM_VARIANTS.get(bank_name, {})):
+        for alias, terms in source.items():
+            if alias in order_of:
+                for term in terms:
+                    extra.append((term, alias, order_of[alias]))
+    if not extra:
+        return lookup
+    return sorted(lookup + extra, key=lambda row:
+    len(row[0]), reverse=True)
 
 def apply_sign_convention(bank_name, alias, raw_text, sign):
     pattern = SIGN_FLIP_PATTERNS.get(bank_name, {}).get(alias)

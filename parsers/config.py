@@ -16,6 +16,9 @@ SECTION_ANCHORED_METRICS = {
     "other_reclassifiable_oci": "Pos-pos yang akan direklasifikasi ke laba rugi",
     "other_additional_paid_in_capital": "Tambahan modal disetor",
     "other_fund_distribution_income": "Pendapatan Sewa",
+    "other_profit_sharing_financing": "Pembiayaan bagi hasil",
+    "mudharabah_financing": "Pembiayaan bagi hasil",
+    "mudharabah_income": "Pendapatan bagi hasil",
 }
 
 LETTERED_SUBITEM_FALLBACK = {
@@ -51,7 +54,75 @@ NEGATIVE_ALIASES = {
     "share_discount", "istishna_progress_billing", "income_tax",
     "profit_distribution_to_investment_fund_owners",
     "non_profit_sharing_distribution", "profit_sharing_distribution",
+    "profit_distribution_to_investment_fund_owners",
+    "non_profit_sharing_distribution", "profit_sharing_distribution",
+    "non_operating_expense",
 }
+
+
+GLOBAL_TERM_VARIANTS = {
+    # Bank Konvensional (format OJK Sep/Okt)
+    "net_interest_income": [
+        "Pendapatan (Beban) Bunga / Imbal Hasil Bersih",
+    ],
+    "net_other_operating_income": [
+        "Pendapatan (Beban) Operasional Selain Bunga Bersih",
+    ],
+    "foreclosed_collateral": [
+        "Agunan yang diambil alih",
+    ],
+    "intangible_assets": [
+        "Aset takberwujud",
+    ],
+    "accumulated_amortization_intangible_assets": [
+        "Akumulasi amortisasi aset takberwujud",
+    ],
+    "impairment_loss_recovery": [
+        "Beban (pemulihan) kerugian penurunan nilai aset keuangan (impairment)",
+    ],
+    "general_reserves": [
+        "a. Umum",
+    ],
+    "appropriated_reserves": [
+        "b. Tujuan",
+    ],
+    # Bank Syariah (format OJK Okt)
+    "lease_financing": [
+        "Ijarah",
+    ],
+    "mudharabah_financing": [
+        "Mudarabah",
+    ],
+    "mudharabah_income": [
+        "Mudarabah",
+    ],
+    "mudharabah_muqayyadah_income": [
+        "Pendapatan bank selaku mudharib dalam mudarabah muqayyadah",
+    ],
+    "non_profit_sharing_invetment_funds": [
+        "Dana Simpanan Mudarabah",
+    ],
+    "profit_sharing_investment_funds": [
+        "TOTAL DANA INVESTASI",
+    ],
+    "total_liabilities_and_equity": [
+        "TOTAL LIABILITAS, DANA INVESTASI, DAN EKUITAS",
+    ],
+    "profit_distribution_to_investment_fund_owners": [
+        "Bagi Hasil untuk Simpanan Mudarabah, Surat Berharga, Pembiayaan, dan Dana Investasi",
+        "Bagi Hasil untuk Simpanan Mudarabah, Surat Berharga, Pembiayaan dan Dana Investasi",
+        "Bagi Hasil Simpanan Mudarabah, Surat Berharga, Pembiayaan, dan Dana Investasi",
+        "Bagi Hasil Simpanan Mudarabah, Surat Berharga, Pembiayaan dan Dana Investasi",
+    ],
+    "non_profit_sharing_distribution": [
+        "Simpanan Mudarabah, Surat Berharga, dan Pembiayaan",
+        "Simpanan Mudarabah, Surat Berharga dan Pembiayaan",
+    ],
+    "profit_sharing_distribution": [
+        "b. Dana Investasi",
+    ],
+}
+
 
 TERM_VARIANTS = {
     "UOB": {
@@ -67,6 +138,7 @@ TERM_VARIANTS = {
         "unused_credit_commitments": [
             "Fasilitas kredit/pembiayaan kepada nasabah yang belum ditarik"],
         "deferred_tax_income_expense": ["(Pendapatan) beban pajak tangguhan"],
+        "total_liabilities": ["TOOTTAL LIABILITAS"],
     },
 }
 

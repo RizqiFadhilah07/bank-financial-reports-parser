@@ -1,5 +1,5 @@
 from datetime import date
-from validate import cek_pemulihan
+from validate import cek_pemulihan, not_eligible_metric
 
 
 def test_pemulihan_seharusnya_positif_terdeteksi():
@@ -49,3 +49,34 @@ def test_toleransi_pembulatan_satu_pada_deteksi():
     temuan = cek_pemulihan(rows)
     assert len(temuan) == 1
     assert "seharusnya +" in temuan[0][2]
+
+
+
+def test_non_op_format_lama_abaikan_dua_metrik_baru():
+    rows = [
+        ("BCA", date(2026, 8, 31), "non_operating_income"),
+        ("BCA", date(2026, 8, 31), "non_operating_expense"),
+    ]
+    assert not_eligible_metric(rows) == []
+
+
+def test_non_op_format_baru_abaikan_metrik_lama():
+    rows = [("BCA", date(2026, 10, 31), "other_non_operating_income_expense")]
+    assert not_eligible_metric(rows) == []
+
+
+def test_non_op_format_baru_parsial_tetap_laporkan_yang_hilang():
+    rows = [
+        ("BCA", date(2026, 10, 31), "other_non_operating_income_expense"),
+        ("BCA", date(2026, 10, 31), "non_operating_expense"),
+    ]
+    assert not_eligible_metric(rows) == [("BCA", date(2026, 10, 31), "non_operating_expense")]
+
+
+def test_non_op_semua_hilang_tetap_dilaporkan():
+    rows = [
+        ("BCA", date(2026, 10, 31), "other_non_operating_income_expense"),
+        ("BCA", date(2026, 10, 31), "non_operating_income"),
+        ("BCA", date(2026, 10, 31), "non_operating_expense"),
+    ]
+    assert len(not_eligible_metric(rows)) == 3

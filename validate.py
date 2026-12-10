@@ -172,14 +172,26 @@ def fetch(cur, sql, month):
     return cur.fetchall()
 
 
+NON_OP_OLD = "other_non_operating_income_expense"
+NON_OP_NEW = {"non_operating_income", "non_operating_expense"}
+
 def not_eligible_metric(rows):
+    missing_per_report = {}
+    for bank, period, alias in rows:
+        missing_per_report.setdefault((bank, period), set()).add(alias)
+
     result = []
     for bank, period, alias in rows:
         start = eligible_metric.get((bank, alias))
-        if start is None or period < start:
-            result.append((bank, period, alias))
+        if start is not None and period >= start:
+            continue
+        missing = missing_per_report[(bank, period)]
+        if alias in NON_OP_NEW and NON_OP_OLD not in missing:
+            continue
+        if alias == NON_OP_OLD and not NON_OP_NEW.issubset(missing):
+            continue
+        result.append((bank, period, alias))
     return result
-
 
 def run_rules(cur, month):
     return [
