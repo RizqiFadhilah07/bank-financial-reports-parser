@@ -16,6 +16,8 @@ eligible_metric = {
     ("UOB", "minority_interest"): date(2026, 7, 31),
     ("UOB", "profit_loss_transfer_to_head_office"): date(2026, 7, 31),
     ("UOB", "total_equity_attributable_to_owners"): date(2026, 7, 31),
+    ("Bank Mega Syariah", "minority_interest"): date(2026, 10, 31),
+    ("Bank Mega Syariah", "total_equity_attributable_to_owners"): date(202, 10, 31),
 }
 
 LAPORAN_TIDAK_TERBACA = {
@@ -61,8 +63,7 @@ SELECT b.bank_name, t.period_date,
         'pbt=' + COALESCE(CAST(t.pbt AS varchar(40)), 'NULL') + ' pajak=' + CAST(t.pajak_total AS varchar(40))
        + ' laba=' + COALESCE(CAST(t.laba AS varchar(40)), 'NULL')
 FROM t JOIN banks b ON b.bank_id = t.bank_id
-WHERE t.pbt IS NULL OR t.laba IS NULL OR t.pbt + t.pajak_total <> t.laba
-ORDER BY t.period_date, b.bank_name
+WHERE t.pbt IS NULL OR t.laba IS NULL OR ABS((t.pbt + t.pajak_total) - t.laba) > 1
 """
 
 SQL_LABEL_LEAKING = """

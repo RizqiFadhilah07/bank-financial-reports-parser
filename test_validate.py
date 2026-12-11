@@ -1,5 +1,6 @@
 from datetime import date
-from validate import cek_pemulihan, not_eligible_metric
+import sqlite3
+from validate import SQL_LABA, cek_pemulihan, not_eligible_metric
 
 
 def test_pemulihan_seharusnya_positif_terdeteksi():
@@ -80,3 +81,60 @@ def test_non_op_semua_hilang_tetap_dilaporkan():
         ("BCA", date(2026, 10, 31), "non_operating_expense"),
     ]
     assert len(not_eligible_metric(rows)) == 3
+
+
+def test_bms_okt_minority_dan_equity_diabaikan():
+    rows = [
+        ("Bank Mega Syariah", date(2026, 10, 31), "minority_interest"),
+        ("Bank Mega Syariah", date(2026, 10, 31), "total_equity_attributable_to_owners"),
+    ]
+    assert not_eligible_metric(rows) == []
+
+
+def test_bms_sebelum_okt_minority_tetap_dilaporkan():
+    rows = [
+        ("Bank Mega Syariah", date(2026, 9, 30), "minority_interest"),
+    ]
+    assert not_eligible_metric(rows) == rows
+
+
+def _run_sql_laba(data_rows):
+    conn = sqlite3.connect(":memory:")
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE banks (bank_id INT, bank_name TEXT)")
+    cur.execute(
+        "CREATE TABLE financial_data "
+        "(report_id INT, bank_id INT, period_date TEXT, metric_alias TEXT, value REAL, sign_type TEXT)"
+    )
+    cur.execute("INSERT INTO banks VALUES (1, 'Aladin')")
+    cur.executemany("INSERT INTO financial_data VALUES (?, ?, ?, ?, ?, ?)", data_rows)
+    cur.execute(SQL_LABA, (None, None))
+    res = cur.fetchall()
+    conn.close()
+    return res
+
+
+def test_sql_laba_toleransi_pembulatan_satu_lolos():
+    rows = [
+        (1, 1, "2026-10-31", "profit_before_tax", 45490.0, "+"),
+        (1, 1, "2026-10-31", "income_tax", 3318.0, "+"),
+        (1, 1, "2026-10-31", "net_profit", 48809.0, "+"),
+    ]
+    assert _run_sql_laba(rows) == []
+
+
+def test_sql_laba_selisih_lebih_dari_satu_tetap_terdeteksi():
+    rows = [
+        (1, 1, "2026-10-31", "profit_before_tax", 45490.0, "+"),
+        (1, 1, "2026-10-31", "income_tax", 3318.0, "+"),
+        (1, 1, "2026-10-31", "net_profit", 48810.0, "+"),
+    ]
+    assert len(_run_sql_laba(rows)) == 1
+
+
+def test_sql_laba_null_tetap_terdeteksi():
+    rows = [
+        (1, 1, "2026-10-31", "profit_before_tax", 45490.0, "+"),
+        (1, 1, "2026-10-31", "income_tax", 3318.0, "+"),
+    ]
+    assert len(_run_sql_laba(rows)) == 1
