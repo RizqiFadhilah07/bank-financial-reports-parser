@@ -152,3 +152,12 @@ def test_non_operasional_terpisah_sign_type():
     assert get_sign_type("non_operating_income", "Pendapatan non operasional", "Pendapatan non operasional 159.988", "BCA") == "+"
     assert get_sign_type("non_operating_expense", "Beban non operasional", "Beban non operasional 602.996", "BCA") == "-"
     assert get_sign_type("non_operating_expense", "Beban non operasional", "Beban non operasional (19.807)", "Bank Mega") == "-"
+
+
+def test_uob_okt_spot_derivatif_forward():
+    text = "4 Keuntungan (kerugian) dari transaksi spot dan derivatif/forward (realised) (297,288)"
+    base_lookup = [
+        ("Keuntungan (kerugian) dari transaksi spot dan derivatif (realised)", "spot_derivative_realized_gain_loss", 75),
+    ]
+    res = _extract(text, base_lookup, "UOB")
+    assert res.get("spot_derivative_realized_gain_loss") == 297288

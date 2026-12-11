@@ -133,6 +133,8 @@ TERM_VARIANTS = {
         "total_comprehensive_income": [
             "TOTAL LABA (RUGI) KOMPREHENSIF PERIODE BERJALAN"],
         "current_tax_expense": ["Taksiran pajak periode berjalan"],
+        "spot_derivative_realized_gain_loss": [
+            "Keuntungan (kerugian) dari transaksi spot dan derivatif/forward (realised)"],
     },
     "Mandiri": {
         "unused_credit_commitments": [
