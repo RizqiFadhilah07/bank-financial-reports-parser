@@ -2,7 +2,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "parsers"))
-from number_utils import get_sign_type
+from number_utils import get_sign_type #type: ignore
+from main import apply_sign_convention #type: ignore
 
 
 def test_pemulihan_double_negatif_jadi_positif():
@@ -44,3 +45,24 @@ def test_pemulihan_default_bank_kosong():
     raw_neg = "Beban (pemulihan) kerugian penurunan nilai aset keuangan (impairment) -/- 1.651"
     assert get_sign_type("impairment_loss_recovery", raw_pos, raw_pos) == "+"
     assert get_sign_type("impairment_loss_recovery", raw_neg, raw_neg) == "-"
+
+
+def test_mandiri_operational_risk_loss_double_negatif_jadi_positif():
+    raw = "Kerugian terkait risiko operasional -/- (620)"
+    base = get_sign_type("operational_risk_loss", raw, raw, "Mandiri")
+    assert apply_sign_convention("Mandiri", "operational_risk_loss", raw, base) == "+"
+
+
+def test_mandiri_operational_risk_loss_tanpa_kurung_tetap_negatif():
+    for raw in (
+        "Kerugian terkait risiko operasional -/- 5.740",
+        "Kerugian terkait risiko operasional 6.455",
+    ):
+        base = get_sign_type("operational_risk_loss", raw, raw, "Mandiri")
+        assert apply_sign_convention("Mandiri", "operational_risk_loss", raw, base) == "-"
+
+
+def test_btpn_syariah_operational_risk_loss_double_negatif_tetap_negatif():
+    raw = "Kerugian terkait risiko operasional -/- (554)"
+    base = get_sign_type("operational_risk_loss", raw, raw, "BTPN Syariah")
+    assert apply_sign_convention("BTPN Syariah", "operational_risk_loss", raw, base) == "-"

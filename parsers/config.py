@@ -146,6 +146,8 @@ SIGN_FLIP_PATTERNS = {
     "Mandiri": {
         "deferred_tax_income_expense": re.compile(
             r"\(\s*Pendapatan\s*\)\s*beban", re.IGNORECASE),
+        "operational_risk_loss": re.compile(
+            r"-/-\s*\(\s*\d[\d.,]*\s*\)"),
     },
 }
 
